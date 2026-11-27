@@ -721,7 +721,7 @@ namespace DocHub
         private static int CheckPdfSplit(StringBuilder report, string root)
         {
             report.AppendLine();
-            report.AppendLine("[PDF 拆分] 逐页、每 N 页与批量");
+            report.AppendLine("[PDF 拆分] 逐页、每 N 页、自定义页码与批量");
             int failures = 0;
 
             try
@@ -731,6 +731,24 @@ namespace DocHub
 
                 var everyPage = new PdfSplitOptions { Mode = PdfSplitMode.EveryPage };
                 var everyTwo = new PdfSplitOptions { Mode = PdfSplitMode.EveryNPages, PagesPerFile = 2 };
+                var custom = new PdfSplitOptions
+                {
+                    Mode = PdfSplitMode.CustomRanges,
+                    CustomRanges = "1-3, 4-4, 5-X"
+                };
+
+                bool parseOk = PdfSplitEngine.TryParseCustomRanges(
+                                   "1-10, 10-12; 12-20、20-X", out List<PdfPageRange> parsed) &&
+                               parsed.Count == 4 &&
+                               parsed[0] == new PdfPageRange(1, 10) &&
+                               parsed[1] == new PdfPageRange(10, 12) &&
+                               parsed[3] == new PdfPageRange(20, null) &&
+                               !PdfSplitEngine.TryParseCustomRanges("5-3", out _) &&
+                               !PdfSplitEngine.TryParseCustomRanges("abc", out _) &&
+                               !PdfSplitEngine.TryParseCustomRanges(" ", out _) &&
+                               PdfSplitEngine.CountOutputs(5, custom) == 3;
+                failures += parseOk ? 0 : 1;
+                report.AppendLine($"  [{(parseOk ? "OK" : "FAIL")}] 自定义页码解析与输出数量");
 
                 bool countOk = PdfSplitEngine.CountOutputs(5, everyPage) == 5 &&
                                PdfSplitEngine.CountOutputs(5, everyTwo) == 3 &&
@@ -767,6 +785,28 @@ namespace DocHub
                                SamePages(chunkPages, 2, 2, 1);
                 failures += chunkOk ? 0 : 1;
                 report.AppendLine($"  [{(chunkOk ? "OK" : "FAIL")}] 每 2 页一份：{string.Join(", ", chunkNames)}");
+
+                string customDir = Path.Combine(root, "split_custom");
+                PdfSplitResult customResult = PdfSplitEngine.Run(
+                    new[] { first }, customDir, custom, null, CancellationToken.None, null);
+                string[] customNames = customResult.Files[0].Outputs
+                    .Select(path => Path.GetFileName(path) ?? string.Empty).ToArray();
+                int[] customPages = customResult.Files[0].Outputs.Select(PageCountOf).ToArray();
+                bool customOk = customResult.OutputCount == 3 && customResult.FailedCount == 0 &&
+                                SameStrings(customNames, "split_multi_p001-003.pdf",
+                                    "split_multi_p004.pdf", "split_multi_p005.pdf") &&
+                                SamePages(customPages, 3, 1, 1);
+                failures += customOk ? 0 : 1;
+                report.AppendLine($"  [{(customOk ? "OK" : "FAIL")}] 自定义页码拆分：{string.Join(", ", customNames)}");
+
+                PdfSplitResult beyondResult = PdfSplitEngine.Run(
+                    new[] { second }, Path.Combine(root, "split_custom_beyond"),
+                    new PdfSplitOptions { Mode = PdfSplitMode.CustomRanges, CustomRanges = "5-X" },
+                    null, CancellationToken.None, null);
+                bool beyondOk = beyondResult.OutputCount == 0 && beyondResult.FailedCount == 1 &&
+                                beyondResult.Files[0].Error != null;
+                failures += beyondOk ? 0 : 1;
+                report.AppendLine($"  [{(beyondOk ? "OK" : "FAIL")}] 自定义页码超出总页数：{beyondResult.Files[0].Error}");
 
                 string batchDir = Path.Combine(root, "split_batch");
                 PdfSplitResult batchResult = PdfSplitEngine.Run(

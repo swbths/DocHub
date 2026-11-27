@@ -37,6 +37,9 @@ namespace DocHub
         private readonly Label _pagesLabel;
         private readonly RoundedInput _pagesInput;
         private readonly Label _pagesHint;
+        private readonly Label _rangesLabel;
+        private readonly RoundedInput _rangesInput;
+        private readonly Label _rangesHint;
         private readonly Label _outputLabel;
         private readonly RoundedInput _folderInput;
         private readonly Label _folderHint;
@@ -55,6 +58,7 @@ namespace DocHub
         private bool _suppressEvents;
         private bool _manualFolder;
         private bool _pagesVisible;
+        private bool _rangesVisible;
         private string _lastOutputFolder = string.Empty;
 
         public event EventHandler? BusyChanged;
@@ -126,6 +130,10 @@ namespace DocHub
             _pagesInput = new RoundedInput { MaxLength = 3 };
             _pagesInput.Box.PlaceholderText = "1–500";
             _pagesHint = MakeLabel(string.Empty, Theme.SmallFont, "muted", 16, 0);
+            _rangesLabel = MakeLabel(string.Empty, Theme.BaseFont, "secondary", 16, 0);
+            _rangesInput = new RoundedInput { MaxLength = 1000 };
+            _rangesInput.Box.PlaceholderText = "1-10, 11-20, 21-X";
+            _rangesHint = MakeLabel(string.Empty, Theme.SmallFont, "muted", 16, 0);
             _outputLabel = MakeLabel(string.Empty, Theme.BaseFont, "secondary", 16, 0);
             _folderInput = new RoundedInput { MaxLength = 260 };
             _folderInput.Box.PlaceholderText = Loc.T(Txt.ChooseFolder);
@@ -179,6 +187,7 @@ namespace DocHub
             _sideCard.Controls.AddRange(new Control[]
             {
                 _settingsTitle, _modeLabel, _modeControl, _pagesLabel, _pagesInput, _pagesHint,
+                _rangesLabel, _rangesInput, _rangesHint,
                 _outputLabel, _folderInput, _folderHint, _browseButton, _divider,
                 _statusLabel, _progress, _openFolderButton, _startButton
             });
@@ -230,6 +239,13 @@ namespace DocHub
                 }
                 UpdateOutputInfo();
             };
+            _rangesInput.TextChanged += (_, _) =>
+            {
+                if (_suppressEvents || _running) return;
+                _settings.SplitCustomRanges = _rangesInput.Text.Trim();
+                _settings.Save();
+                UpdateOutputInfo();
+            };
 
             EnableFileDrop(_listCard);
             EnableFileDrop(_sideCard);
@@ -238,8 +254,8 @@ namespace DocHub
             _listCard.Resize += (_, _) => LayoutListCard();
             _sideCard.Resize += (_, _) => LayoutSideCard();
 
-            ResolveDefaults();
             ApplyLanguage();
+            ResolveDefaults();
             ApplySettings();
             ApplyTheme();
             RefreshList();
@@ -304,6 +320,10 @@ namespace DocHub
             _pagesLabel.Font = Theme.BaseFont;
             _pagesHint.Text = Loc.T(Txt.SplitPagesPerFileHint);
             _pagesHint.Font = Theme.SmallFont;
+            _rangesLabel.Text = Loc.T(Txt.SplitCustomRanges);
+            _rangesLabel.Font = Theme.BaseFont;
+            _rangesHint.Text = Loc.T(Txt.SplitCustomRangesHint);
+            _rangesHint.Font = Theme.SmallFont;
             _outputLabel.Text = Loc.T(Txt.SplitOutput);
             _outputLabel.Font = Theme.BaseFont;
             _folderHint.Text = Loc.T(Txt.SplitFolderHint);
@@ -318,9 +338,10 @@ namespace DocHub
             _modeControl.Segments = new[]
             {
                 Loc.T(Txt.SplitModeEveryPage),
-                Loc.T(Txt.SplitModeEveryN)
+                Loc.T(Txt.SplitModeEveryN),
+                Loc.T(Txt.SplitModeCustom)
             };
-            _modeControl.SelectedIndex = (int)CurrentMode;
+            _modeControl.SelectedIndex = Math.Clamp(_modeControl.SelectedIndex, 0, 2);
 
             _countLabel.Text = Loc.T(Txt.SplitCountFormat, _documents.Count);
             if (!_running) SetStatus(Loc.T(Txt.SplitReady));
@@ -435,6 +456,15 @@ namespace DocHub
                 _pagesHint.Bounds = new Rectangle(16, y, inner, 32);
                 y += 38;
             }
+            else if (_rangesVisible)
+            {
+                _rangesLabel.Bounds = new Rectangle(16, y, inner, 20);
+                y += 20;
+                _rangesInput.Bounds = new Rectangle(16, y, inner, 36);
+                y += 42;
+                _rangesHint.Bounds = new Rectangle(16, y, inner, 32);
+                y += 38;
+            }
 
             _outputLabel.Bounds = new Rectangle(16, y, inner, 20);
             y += 22;
@@ -472,7 +502,7 @@ namespace DocHub
         // ---------------- 设置与队列 ----------------
 
         private PdfSplitMode CurrentMode =>
-            (PdfSplitMode)Math.Clamp(_modeControl.SelectedIndex, 0, 1);
+            (PdfSplitMode)Math.Clamp(_modeControl.SelectedIndex, 0, 2);
 
         private void ResolveDefaults()
         {
@@ -480,17 +510,26 @@ namespace DocHub
             _modeControl.SelectedIndex = (int)_settings.SplitMode;
             _pagesInput.Text = Math.Clamp(_settings.SplitPagesPerFile,
                 PdfSplitEngine.MinPagesPerFile, PdfSplitEngine.MaxPagesPerFile).ToString();
+            _rangesInput.Text = string.IsNullOrWhiteSpace(_settings.SplitCustomRanges)
+                ? AppSettings.DefaultSplitCustomRanges
+                : _settings.SplitCustomRanges;
             _suppressEvents = false;
             UpdateModeVisibility();
+            LayoutSideCard();
         }
 
         private void UpdateModeVisibility()
         {
-            bool show = CurrentMode == PdfSplitMode.EveryNPages;
-            _pagesVisible = show;
-            _pagesLabel.Visible = show;
-            _pagesInput.Visible = show;
-            _pagesHint.Visible = show;
+            bool showPages = CurrentMode == PdfSplitMode.EveryNPages;
+            bool showRanges = CurrentMode == PdfSplitMode.CustomRanges;
+            _pagesVisible = showPages;
+            _rangesVisible = showRanges;
+            _pagesLabel.Visible = showPages;
+            _pagesInput.Visible = showPages;
+            _pagesHint.Visible = showPages;
+            _rangesLabel.Visible = showRanges;
+            _rangesInput.Visible = showRanges;
+            _rangesHint.Visible = showRanges;
         }
 
         private void ShowAddDialog()
@@ -693,6 +732,7 @@ namespace DocHub
             _folderInput.Enabled = !_running;
             _modeControl.Enabled = !_running;
             _pagesInput.Enabled = !_running && _pagesVisible;
+            _rangesInput.Enabled = !_running && _rangesVisible;
             _list.Enabled = !_running;
             _startButton.Enabled = _running || hasDocuments;
             _openFolderButton.Enabled = !_running && _openFolderButton.Visible;
@@ -745,7 +785,12 @@ namespace DocHub
                     pages = _settings.SplitPagesPerFile;
                 pages = Math.Clamp(pages, PdfSplitEngine.MinPagesPerFile, PdfSplitEngine.MaxPagesPerFile);
             }
-            return new PdfSplitOptions { Mode = CurrentMode, PagesPerFile = pages };
+            return new PdfSplitOptions
+            {
+                Mode = CurrentMode,
+                PagesPerFile = pages,
+                CustomRanges = _rangesInput.Text.Trim()
+            };
         }
 
         private void UpdateOutputInfo()
@@ -755,6 +800,11 @@ namespace DocHub
                 _outputPreview.Text = Loc.T(Txt.SplitPreviewUnknown);
             }
             else if (_documents.Any(d => d.PageCount <= 0))
+            {
+                _outputPreview.Text = Loc.T(Txt.SplitPreviewUnknown);
+            }
+            else if (CurrentMode == PdfSplitMode.CustomRanges &&
+                     !PdfSplitEngine.TryParseCustomRanges(_rangesInput.Text, out _))
             {
                 _outputPreview.Text = Loc.T(Txt.SplitPreviewUnknown);
             }
@@ -817,12 +867,21 @@ namespace DocHub
                 return;
             }
 
+            if (CurrentMode == PdfSplitMode.CustomRanges &&
+                !PdfSplitEngine.TryParseCustomRanges(_rangesInput.Text, out _))
+            {
+                ThemedMessageBox.Show(this, Loc.T(Txt.SplitBadRanges), Loc.T(Txt.SplitFailTitle),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             string[] files = _documents.Select(d => d.Path).ToArray();
             if (!TryCollectPasswords(files)) return;
 
             PdfSplitOptions options = CurrentOptions();
             _settings.SplitMode = options.Mode;
             _settings.SplitPagesPerFile = options.PagesPerFile;
+            _settings.SplitCustomRanges = options.CustomRanges;
             _settings.LastSplitFolder = folder;
             _settings.Save();
 

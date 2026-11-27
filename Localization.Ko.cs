@@ -631,10 +631,15 @@ namespace DocHub
             [Txt.SplitEmptyFormats] = "PDF 지원",
             [Txt.SplitSettingsTitle] = "분할 설정",
             [Txt.SplitMode] = "분할 방식",
-            [Txt.SplitModeEveryPage] = "1페이지씩",
-            [Txt.SplitModeEveryN] = "N페이지씩",
+            [Txt.SplitModeEveryPage] = "1페이지",
+            [Txt.SplitModeEveryN] = "N페이지",
             [Txt.SplitPagesPerFile] = "파일당 페이지 수",
             [Txt.SplitPagesPerFileHint] = "전체 페이지 수보다 크면 전체 복사본 하나를 출력합니다",
+            [Txt.SplitModeCustom] = "직접 입력",
+            [Txt.SplitCustomRanges] = "페이지 범위",
+            [Txt.SplitCustomRangesHint] = "예: 1-10, 11-20, 21-X (X=마지막 페이지)",
+            [Txt.SplitBadRanges] = "페이지 범위가 올바르지 않습니다. 예: 1-10, 11-20, 21-X",
+            [Txt.SplitRangesBeyond] = "사용자 페이지 범위가 PDF 전체 페이지 수를 초과합니다",
             [Txt.SplitOutput] = "저장 위치",
             [Txt.SplitFolderHint] = "분할마다 새 폴더, 중복 시 -1",
             [Txt.SplitPreview] = "PDF 파일 {0}개 생성 예정",
@@ -661,7 +666,11 @@ namespace DocHub
             [Txt.SplitFailGeneric] = "분할 실패: {0}",
             [Txt.MsgSplitBusy] = "분할 중입니다. 완료되거나 취소될 때까지 기다려 주세요.",
             [Txt.TipNavSplit] = "PDF 분할: 하나 이상의 PDF를 페이지별로 여러 파일로 분할",
-            [Txt.Feature8] = "PDF 분할: 페이지별 또는 N페이지마다 여러 PDF로 분할, 일괄 처리 지원",
+            [Txt.Feature8] = "PDF 분할: 페이지별, N페이지마다 또는 사용자 페이지 범위, 일괄 처리 지원",
+            [Txt.Changelog4530] = "4.5.30 · 2026-11-27",
+            [Txt.ChangelogItems4530] =
+                "#추가\n" +
+                "· PDF 분할에 사용자 페이지 범위 추가: 1-10, 11-20, 21-X 등(X=마지막 페이지)\n",
             [Txt.Changelog4529] = "4.5.29 · 2026-11-16",
             [Txt.ChangelogItems4529] =
                 "#변경\n" +

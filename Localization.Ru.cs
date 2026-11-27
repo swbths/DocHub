@@ -633,10 +633,15 @@ namespace DocHub
             [Txt.SplitEmptyFormats] = "Поддержка PDF",
             [Txt.SplitSettingsTitle] = "Настройки разделения",
             [Txt.SplitMode] = "Режим",
-            [Txt.SplitModeEveryPage] = "Постранично",
-            [Txt.SplitModeEveryN] = "По N стр.",
+            [Txt.SplitModeEveryPage] = "По 1",
+            [Txt.SplitModeEveryN] = "По N",
             [Txt.SplitPagesPerFile] = "Страниц в файле",
             [Txt.SplitPagesPerFileHint] = "Если N больше общего числа страниц, будет создана одна полная копия",
+            [Txt.SplitModeCustom] = "Диапазон",
+            [Txt.SplitCustomRanges] = "Диапазоны страниц",
+            [Txt.SplitCustomRangesHint] = "Напр. 1-10, 11-20, 21-X (X — последняя)",
+            [Txt.SplitBadRanges] = "Неверные диапазоны страниц. Пример: 1-10, 11-20, 21-X",
+            [Txt.SplitRangesBeyond] = "Диапазоны страниц выходят за пределы PDF",
             [Txt.SplitOutput] = "Сохранить в",
             [Txt.SplitFolderHint] = "Новая папка, при совпадении -1",
             [Txt.SplitPreview] = "Будет создано файлов PDF: {0}",
@@ -663,7 +668,11 @@ namespace DocHub
             [Txt.SplitFailGeneric] = "Ошибка разделения: {0}",
             [Txt.MsgSplitBusy] = "Идёт разделение. Дождитесь завершения или отмените его.",
             [Txt.TipNavSplit] = "Разделение PDF: один или несколько PDF на несколько файлов по страницам",
-            [Txt.Feature8] = "Разделение PDF: по страницам или каждые N страниц, пакетно",
+            [Txt.Feature8] = "Разделение PDF: постранично, по N страниц или по диапазонам, пакетно",
+            [Txt.Changelog4530] = "4.5.30 · 2026-11-27",
+            [Txt.ChangelogItems4530] =
+                "#Добавлено\n" +
+                "· Разделение PDF: свои диапазоны страниц, например 1-10, 11-20, 21-X (X — последняя)\n",
             [Txt.Changelog4529] = "4.5.29 · 2026-11-16",
             [Txt.ChangelogItems4529] =
                 "#Изменено\n" +

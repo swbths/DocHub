@@ -2,11 +2,11 @@
 
 **DocHub: the document hub — merge and convert in one click.**
 
-A Windows desktop tool that merges **Word, PDF and image** files into a **single lossless PDF** in the order you choose, converts **PDFs to images** in batches, converts **images to PDF** (separately or merged), converts **Word to PDF** in batches, and splits one or more **PDFs into multiple PDFs by page**.
+A Windows desktop tool that merges **Word, PDF and image** files into a **single lossless PDF** in the order you choose, converts **PDFs to images** in batches, converts **images to PDF** (separately or merged), converts **Word to PDF** in batches, and splits one or more **PDFs into multiple PDFs by page or by custom page ranges**.
 
 Everything runs locally — no uploads, no telemetry.
 
-- Version: `4.5.29` (2026-11-16)
+- Version: `4.5.30` (2026-11-27)
 - Platform: Windows 10 2004 (10.0.19041) or later, x64
 - Stack: .NET 10 + WinForms + [PDFsharp](https://github.com/empira/PDFsharp) 6.2.4
 
@@ -81,8 +81,8 @@ Image conversion runs in parallel across CPU cores, and merge progress is shown 
 | Item | Details |
 | --- | --- |
 | Input | `.pdf`; add multiple files or drop a folder (scanned recursively), split in batch, drag to reorder, remove |
-| Mode | One file per page, or one file per N pages (N from 1 to 500) |
-| Output names | Per page: `name_p001.pdf`, `name_p002.pdf`; per N pages: `name_p001-002.pdf` etc., with zero-padded page numbers |
+| Mode | One file per page, one file per N pages (N from 1 to 500), or custom page ranges such as `1-10, 11-20, 21-X` (`X` = last page; single pages, open-ended and overlapping ranges are allowed) |
+| Output names | Per page: `name_p001.pdf`, `name_p002.pdf`; per N pages or custom ranges: `name_p001-002.pdf`, `name_p005-010.pdf` etc., with zero-padded page numbers |
 | Output location | Each PDF's output goes into a subfolder named after that PDF (e.g. `report/report_p001.pdf`); every run creates a fresh folder, named `report-1`, `report-2` on clashes, so batches stay separate; browse to choose the root folder and the last location is remembered |
 | Batch and failures | PDFs are split in list order, with each PDF's results in a fresh same-name subfolder; a failed file does not stop the rest and successes / failures are summarised at the end |
 | Collision safety | When a name already exists, ` (2)`, ` (3)` is appended — existing files are never overwritten |
@@ -141,7 +141,7 @@ Image conversion runs in parallel across CPU cores, and merge progress is shown 
 
 ### Installer (recommended)
 
-Run `文枢_安装程序_v4.5.29.exe`:
+Run `文枢_安装程序_v4.5.30.exe`:
 
 - Installs to `%LOCALAPPDATA%\Programs\DocHub` (per-user) by default — **no administrator rights needed**, nothing written to `C:\Program Files`, no UAC prompt; the folder can be changed and the path you enter is used as-is (picking a path under `C:\Program Files` shows a warning that normal users usually cannot write there)
 - Creates Start-menu and desktop shortcuts, plus an **Uninstall DocHub** entry in the Start-menu folder
@@ -154,13 +154,13 @@ Silent mode (deployment and automated tests; the installer is built in this repo
 
 ```bat
 :: Full silent install (per-user, default folder %LOCALAPPDATA%\Programs\DocHub)
-文枢_安装程序_v4.5.29.exe --silent
+文枢_安装程序_v4.5.30.exe --silent
 
 :: Custom folder (a path under Program Files falls back to the per-user folder)
-文枢_安装程序_v4.5.29.exe --silent --dir D:\Apps\DocHub
+文枢_安装程序_v4.5.30.exe --silent --dir D:\Apps\DocHub
 
 :: Extract the payload only: no registry, no shortcuts — handy for verifying contents
-文枢_安装程序_v4.5.29.exe --extract D:\temp\dochub_payload
+文枢_安装程序_v4.5.30.exe --extract D:\temp\dochub_payload
 
 :: Silent uninstall
 "%LOCALAPPDATA%\Programs\DocHub\app\DocHub.exe" --uninstall --yes
@@ -170,7 +170,7 @@ Exit codes: `0` success, `1` failure, `2` bad arguments, `3` some files could no
 
 ### Portable
 
-Extract `文枢_绿色版_v4.5.29.zip` and run `DocHub.exe` from its root. Nothing is written to the registry and no shortcuts are created. The build is self-contained — **no .NET runtime is required**.
+Extract `文枢_绿色版_v4.5.30.zip` and run `DocHub.exe` from its root. Nothing is written to the registry and no shortcuts are created. The build is self-contained — **no .NET runtime is required**.
 
 ---
 
@@ -205,7 +205,7 @@ Split PDF:
 
 1. Choose **Split PDF** in the sidebar
 2. Add one or more PDFs (folder drops are scanned recursively) and drag rows to set the order
-3. Pick the mode: one file per page, or one file per N pages and enter N (1–500)
+3. Pick the mode: per page, one file per N pages (1–500), or custom page ranges such as `1-10, 11-20, 21-X` (`X` = last page)
 4. Confirm the output folder and click **Split PDFs**; each PDF's results go into a fresh same-name subfolder, with `-1`, `-2` added when a folder already exists, and failed files are summarised at the end
 5. Enter the open password for encrypted PDFs if prompted; cancelling keeps the PDFs already produced
 
@@ -229,8 +229,8 @@ powershell -ExecutionPolicy Bypass -File tools\package.ps1
 
 Outputs in `dist\`:
 
-- `文枢_安装程序_v4.5.29.exe`
-- `文枢_绿色版_v4.5.29.zip`
+- `文枢_安装程序_v4.5.30.exe`
+- `文枢_绿色版_v4.5.30.zip`
 
 Build the app only:
 
@@ -251,7 +251,7 @@ MainForm.cs             Main window: sidebar navigation, merge page, drag & drop
 ConvertWorkspace.cs     PDF-to-images page: file list, preview, format / PPI / page-range options, batch conversion
 ImagePdfWorkspace.cs    Images-to-PDF page: image list, preview, page size / orientation / margins, batch combine
 ImagePdfEngine.cs       Images-to-PDF engine: EXIF correction, white flattening, page fitting, PDF output
-PdfSplitEngine.cs       PDF splitting engine: per-page / per-N-page chunks, batches, collision safety, cancellation
+PdfSplitEngine.cs       PDF splitting engine: per-page / per-N-page / custom ranges, batches, collision safety, cancellation
 SplitWorkspace.cs       Split PDF page: file list, mode and output folder, progress and results
 MergeEngine.cs          Merge engine: PDF page copy, Word to PDF, image to one page, encrypted files
 PdfImageEngine.cs       PDF-to-image engine: Windows.Data.Pdf rendering + PNG/JPEG/BMP/TIFF encoding
@@ -266,7 +266,7 @@ AppSettings.cs          Settings model and skin palettes (JSON persistence)
 Quotes.cs               Quote and movie-line library for the 6 languages
 Localization*.cs        Text for the 6 languages
 SoundLibrary.cs         Completion sounds
-SelfTest.cs             Headless self-test (`--selftest`): sidebar contrast, images-to-PDF, PDF split per-page / per-N / batch / collisions / cancel, source PDF integrity
+SelfTest.cs             Headless self-test (`--selftest`): sidebar contrast, images-to-PDF, PDF split per-page / per-N / custom ranges / batch / collisions / cancel, source PDF integrity
 Uninstaller.cs          In-app uninstall flow (`--uninstall`), used as the registered uninstall entry
 tools\package.ps1       Packaging script (publish + launcher + portable zip + installer)
 tools\make_icon.ps1     Generates app.ico

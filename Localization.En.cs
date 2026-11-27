@@ -639,10 +639,15 @@ namespace DocHub
             [Txt.SplitEmptyFormats] = "Supports PDF",
             [Txt.SplitSettingsTitle] = "Split settings",
             [Txt.SplitMode] = "Split mode",
-            [Txt.SplitModeEveryPage] = "One file per page",
-            [Txt.SplitModeEveryN] = "Every N pages",
+            [Txt.SplitModeEveryPage] = "Per page",
+            [Txt.SplitModeEveryN] = "Every N",
             [Txt.SplitPagesPerFile] = "Pages per file",
             [Txt.SplitPagesPerFileHint] = "If N exceeds the page count, one complete copy is written",
+            [Txt.SplitModeCustom] = "Custom",
+            [Txt.SplitCustomRanges] = "Page ranges",
+            [Txt.SplitCustomRangesHint] = "e.g. 1-10, 11-20, 21-X (X = last)",
+            [Txt.SplitBadRanges] = "Invalid page ranges. Example: 1-10, 11-20, 21-X",
+            [Txt.SplitRangesBeyond] = "Custom page ranges exceed the PDF page count",
             [Txt.SplitOutput] = "Save to",
             [Txt.SplitFolderHint] = "New folder per run; -1 if taken",
             [Txt.SplitPreview] = "Will create {0} PDF files",
@@ -669,7 +674,11 @@ namespace DocHub
             [Txt.SplitFailGeneric] = "Split failed: {0}",
             [Txt.MsgSplitBusy] = "Splitting is running. Wait for it to finish or cancel first.",
             [Txt.TipNavSplit] = "Split PDF: split one or more PDFs into multiple files by page",
-            [Txt.Feature8] = "PDF split: one file per page or every N pages, with batch input",
+            [Txt.Feature8] = "PDF split: per page, every N pages, or custom ranges, with batch input",
+            [Txt.Changelog4530] = "4.5.30 · 2026-11-27",
+            [Txt.ChangelogItems4530] =
+                "#Added\n" +
+                "· PDF split: custom page ranges such as 1-10, 11-20, 21-X (X = last page)\n",
             [Txt.Changelog4529] = "4.5.29 · 2026-11-16",
             [Txt.ChangelogItems4529] =
                 "#Changed\n" +

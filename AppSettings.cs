@@ -192,11 +192,16 @@ namespace DocHub
         public string ImagePdfCustomName { get; set; } = string.Empty;
 
         // ---------- PDF 拆分 ----------
-        /// <summary>拆分方式：每页一个文件（默认），或每 N 页一个文件。</summary>
+        /// <summary>拆分方式：每页一个文件（默认）、每 N 页一个文件，或自定义页码。</summary>
         public PdfSplitMode SplitMode { get; set; } = PdfSplitMode.EveryPage;
 
         /// <summary>每份页数，1~500；仅在 EveryNPages 模式下生效。</summary>
         public int SplitPagesPerFile { get; set; } = 1;
+
+        /// <summary>自定义页码，如 "1-10, 11-20, 21-X"；X 表示末页。</summary>
+        public string SplitCustomRanges { get; set; } = DefaultSplitCustomRanges;
+
+        public const string DefaultSplitCustomRanges = "1-10, 11-20, 21-X";
 
         /// <summary>PDF 拆分专用的上次保存位置。</summary>
         public string LastSplitFolder { get; set; } = string.Empty;
@@ -333,6 +338,9 @@ namespace DocHub
                     settings.SplitMode = PdfSplitMode.EveryPage;
                 settings.SplitPagesPerFile = Math.Clamp(
                     settings.SplitPagesPerFile, PdfSplitEngine.MinPagesPerFile, PdfSplitEngine.MaxPagesPerFile);
+                settings.SplitCustomRanges ??= string.Empty;
+                if (settings.SplitCustomRanges.Length > 1000)
+                    settings.SplitCustomRanges = settings.SplitCustomRanges[..1000];
                 settings.LastSplitFolder ??= string.Empty;
 
                 int version = settings.SchemaVersion;
@@ -455,6 +463,7 @@ namespace DocHub
             ImagePdfCustomName = other.ImagePdfCustomName;
             SplitMode = other.SplitMode;
             SplitPagesPerFile = other.SplitPagesPerFile;
+            SplitCustomRanges = other.SplitCustomRanges;
             LastSplitFolder = other.LastSplitFolder;
         }
 
@@ -508,6 +517,7 @@ namespace DocHub
             ImagePdfCustomName = string.Empty;
             SplitMode = PdfSplitMode.EveryPage;
             SplitPagesPerFile = 1;
+            SplitCustomRanges = DefaultSplitCustomRanges;
             LastSplitFolder = string.Empty;
         }
 

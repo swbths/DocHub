@@ -632,10 +632,15 @@ namespace DocHub
             [Txt.SplitEmptyFormats] = "PDF に対応",
             [Txt.SplitSettingsTitle] = "分割設定",
             [Txt.SplitMode] = "分割方法",
-            [Txt.SplitModeEveryPage] = "1 ページずつ",
-            [Txt.SplitModeEveryN] = "N ページずつ",
+            [Txt.SplitModeEveryPage] = "1 ページ",
+            [Txt.SplitModeEveryN] = "N ページ",
             [Txt.SplitPagesPerFile] = "1 ファイルのページ数",
             [Txt.SplitPagesPerFileHint] = "総ページ数より多い場合は、完全なコピーを 1 つ出力します",
+            [Txt.SplitModeCustom] = "カスタム",
+            [Txt.SplitCustomRanges] = "ページ範囲",
+            [Txt.SplitCustomRangesHint] = "例：1-10, 11-20, 21-X（X=最終ページ）",
+            [Txt.SplitBadRanges] = "ページ範囲が無効です。例：1-10, 11-20, 21-X",
+            [Txt.SplitRangesBeyond] = "ページ範囲が PDF の総ページ数を超えています",
             [Txt.SplitOutput] = "保存先",
             [Txt.SplitFolderHint] = "分割ごとに新規、重複は -1",
             [Txt.SplitPreview] = "{0} 個の PDF を生成します",
@@ -662,7 +667,11 @@ namespace DocHub
             [Txt.SplitFailGeneric] = "分割に失敗しました：{0}",
             [Txt.MsgSplitBusy] = "分割中です。完了またはキャンセルまでお待ちください。",
             [Txt.TipNavSplit] = "PDF 分割：1 つまたは複数の PDF をページごとに複数ファイルへ",
-            [Txt.Feature8] = "PDF 分割：ページ単位または N ページごとに複数の PDF へ。一括処理に対応",
+            [Txt.Feature8] = "PDF 分割：ページ単位・N ページごと・範囲指定に対応、一括処理可",
+            [Txt.Changelog4530] = "4.5.30 · 2026-11-27",
+            [Txt.ChangelogItems4530] =
+                "#追加\n" +
+                "· PDF 分割にカスタムページ範囲を追加：1-10, 11-20, 21-X など（X は最終ページ）\n",
             [Txt.Changelog4529] = "4.5.29 · 2026-11-16",
             [Txt.ChangelogItems4529] =
                 "#変更\n" +

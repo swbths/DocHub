@@ -630,10 +630,15 @@ namespace DocHub
             [Txt.SplitEmptyFormats] = "支援 PDF",
             [Txt.SplitSettingsTitle] = "拆分設定",
             [Txt.SplitMode] = "拆分方式",
-            [Txt.SplitModeEveryPage] = "每頁一個檔案",
-            [Txt.SplitModeEveryN] = "每 N 頁一份",
+            [Txt.SplitModeEveryPage] = "逐頁",
+            [Txt.SplitModeEveryN] = "每 N 頁",
             [Txt.SplitPagesPerFile] = "每份頁數",
             [Txt.SplitPagesPerFileHint] = "每份頁數超過 PDF 總頁數時，輸出一份完整副本",
+            [Txt.SplitModeCustom] = "自訂",
+            [Txt.SplitCustomRanges] = "頁碼範圍",
+            [Txt.SplitCustomRangesHint] = "如 1-10, 11-20, 21-X，X 表示末頁",
+            [Txt.SplitBadRanges] = "頁碼格式無效，請參考：1-10, 11-20, 21-X",
+            [Txt.SplitRangesBeyond] = "自訂頁碼超出 PDF 總頁數",
             [Txt.SplitOutput] = "儲存到",
             [Txt.SplitFolderHint] = "每次拆分新建子資料夾，重名自動加 -1",
             [Txt.SplitPreview] = "將產生 {0} 個 PDF 檔案",
@@ -660,7 +665,11 @@ namespace DocHub
             [Txt.SplitFailGeneric] = "拆分失敗：{0}",
             [Txt.MsgSplitBusy] = "正在拆分，請等待完成或取消後再關閉視窗。",
             [Txt.TipNavSplit] = "PDF 拆分：將一個或多個 PDF 依頁拆成多個檔案",
-            [Txt.Feature8] = "PDF 拆分：依頁或每 N 頁拆成多個 PDF，支援批次處理",
+            [Txt.Feature8] = "PDF 拆分：依頁、每 N 頁或自訂頁碼拆分，支援批次處理",
+            [Txt.Changelog4530] = "4.5.30 · 2026-11-27",
+            [Txt.ChangelogItems4530] =
+                "#新增\n" +
+                "· PDF 拆分新增自訂頁碼：可輸入 1-10, 11-20, 21-X 等區間，X 表示末頁\n",
             [Txt.Changelog4529] = "4.5.29 · 2026-11-16",
             [Txt.ChangelogItems4529] =
                 "#調整\n" +
