@@ -1638,24 +1638,11 @@ namespace DocHub
             }
         }
 
-        /// <summary>按设置解析合并后的保存目录：最上方文档 / 上一次位置 / 自定义。</summary>
+        /// <summary>按设置解析保存目录：第一个文件所在文件夹 / 上一次位置 / 自定义。</summary>
         private string ResolveOutputFolder()
         {
-            switch (_settings.OutputLocationMode)
-            {
-                case OutputLocationMode.LastUsed:
-                    if (_settings.LastOutputFolder.Trim().Length > 0)
-                        return _settings.LastOutputFolder.Trim();
-                    break;
-                case OutputLocationMode.Custom:
-                    if (_settings.CustomOutputFolder.Trim().Length > 0)
-                        return _settings.CustomOutputFolder.Trim();
-                    break;
-            }
-
-            return _documents.Count > 0
-                ? Path.GetDirectoryName(_documents[0].Path) ?? Environment.CurrentDirectory
-                : string.Empty;
+            return _settings.ResolveOutputFolder(
+                _documents.Count > 0 ? _documents[0].Path : null);
         }
 
         /// <summary>重新计算保存目录；用户手动选择过则保留用户选择。</summary>

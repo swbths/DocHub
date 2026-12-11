@@ -806,16 +806,8 @@ namespace DocHub
 
         private string ResolveOutputFolder()
         {
-            if (_settings.OutputLocationMode == OutputLocationMode.Custom &&
-                _settings.CustomOutputFolder.Trim().Length > 0)
-                return _settings.CustomOutputFolder.Trim();
-
-            if (_settings.LastOutputFolder.Trim().Length > 0)
-                return _settings.LastOutputFolder.Trim();
-
-            return _documents.Count > 0
-                ? Path.GetDirectoryName(_documents[0].Path) ?? string.Empty
-                : string.Empty;
+            return _settings.ResolveOutputFolder(
+                _documents.Count > 0 ? _documents[0].Path : null);
         }
 
         private void BrowseFolder()

@@ -893,16 +893,8 @@ namespace DocHub
 
         private string ResolveOutputFolder()
         {
-            if (_settings.OutputLocationMode == OutputLocationMode.Custom &&
-                _settings.CustomOutputFolder.Trim().Length > 0)
-                return _settings.CustomOutputFolder.Trim();
-
-            if (_settings.LastConvertFolder.Trim().Length > 0)
-                return _settings.LastConvertFolder.Trim();
-
-            return _documents.Count > 0
-                ? Path.GetDirectoryName(_documents[0].Path) ?? string.Empty
-                : string.Empty;
+            return _settings.ResolveOutputFolder(
+                _documents.Count > 0 ? _documents[0].Path : null);
         }
 
         private void BrowseFolder()
@@ -919,7 +911,7 @@ namespace DocHub
 
             _manualFolder = true;
             SetFolderSilently(dialog.SelectedPath);
-            _settings.LastConvertFolder = dialog.SelectedPath;
+            _settings.LastOutputFolder = dialog.SelectedPath;
             _settings.Save();
             SetStatus(Loc.T(Txt.StatusFolderChosen));
         }
@@ -1150,7 +1142,7 @@ namespace DocHub
             _settings.ConvertCreateSubfolder = _subfolderBox.Checked;
             _settings.ConvertPageMode = pageMode;
             _settings.ConvertPageRange = range;
-            _settings.LastConvertFolder = folder;
+            _settings.LastOutputFolder = folder;
             _settings.Save();
 
             SetRunning(true);
@@ -1267,7 +1259,7 @@ namespace DocHub
             _lastOutputFolder = lastFolder;
             _openFolderButton.Visible = Directory.Exists(lastFolder);
             _openFolderButton.Enabled = true;
-            _settings.LastConvertFolder = folder;
+            _settings.LastOutputFolder = folder;
             _settings.Save();
 
             if (result.ImageCount > 0 && !result.Cancelled)

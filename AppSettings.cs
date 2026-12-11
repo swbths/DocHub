@@ -165,15 +165,9 @@ namespace DocHub
         /// <summary>自定义页码范围；支持 1-3,5,8-10。</summary>
         public string ConvertPageRange { get; set; } = string.Empty;
 
-        /// <summary>转换专用的上次保存位置，避免与合并互相覆盖。</summary>
-        public string LastConvertFolder { get; set; } = string.Empty;
-
         // ---------- Word 转 PDF ----------
         /// <summary>是否把所有 Word 合并成一个 PDF；默认关闭，按原文件名逐份输出。</summary>
         public bool WordPdfMergeIntoOne { get; set; }
-
-        /// <summary>Word 转 PDF 专用的上次保存位置。</summary>
-        public string LastWordPdfFolder { get; set; } = string.Empty;
 
         // ---------- 图片转 PDF ----------
         /// <summary>纸张大小；默认 A4，自适应时页面与图片同比例。</summary>
@@ -202,9 +196,6 @@ namespace DocHub
         public string SplitCustomRanges { get; set; } = DefaultSplitCustomRanges;
 
         public const string DefaultSplitCustomRanges = "1-10, 11-20, 21-X";
-
-        /// <summary>PDF 拆分专用的上次保存位置。</summary>
-        public string LastSplitFolder { get; set; } = string.Empty;
 
         /// <summary>三个水印目标中是否有任一开启；关闭时水印样式控件整体置灰。</summary>
         [JsonIgnore]
@@ -237,6 +228,28 @@ namespace DocHub
                 case 4: return (WatermarkCustomText ?? string.Empty).Trim();
                 default: return Loc.T(Txt.WatermarkPreset1);
             }
+        }
+
+        /// <summary>
+        /// 按「保存位置」设置解析输出目录，五个功能共用同一套规则：
+        /// 默认取第一个输入文件所在文件夹，其次才使用上次保存位置或自定义文件夹。
+        /// </summary>
+        public string ResolveOutputFolder(string? firstFilePath)
+        {
+            switch (OutputLocationMode)
+            {
+                case OutputLocationMode.LastUsed:
+                    if (LastOutputFolder.Trim().Length > 0)
+                        return LastOutputFolder.Trim();
+                    break;
+                case OutputLocationMode.Custom:
+                    if (CustomOutputFolder.Trim().Length > 0)
+                        return CustomOutputFolder.Trim();
+                    break;
+            }
+
+            if (string.IsNullOrEmpty(firstFilePath)) return string.Empty;
+            return Path.GetDirectoryName(firstFilePath) ?? string.Empty;
         }
 
         [JsonIgnore]
@@ -323,8 +336,6 @@ namespace DocHub
                 settings.ConvertPpi = Math.Clamp(settings.ConvertPpi, 36, 1200);
                 settings.ConvertJpegQuality = Math.Clamp(settings.ConvertJpegQuality, 1, 100);
                 settings.ConvertPageRange ??= string.Empty;
-                settings.LastConvertFolder ??= string.Empty;
-                settings.LastWordPdfFolder ??= string.Empty;
                 if (!Enum.IsDefined(settings.ImagePdfPageSize))
                     settings.ImagePdfPageSize = ImagePdfPageSize.A4;
                 if (!Enum.IsDefined(settings.ImagePdfOrientation))
@@ -341,7 +352,6 @@ namespace DocHub
                 settings.SplitCustomRanges ??= string.Empty;
                 if (settings.SplitCustomRanges.Length > 1000)
                     settings.SplitCustomRanges = settings.SplitCustomRanges[..1000];
-                settings.LastSplitFolder ??= string.Empty;
 
                 int version = settings.SchemaVersion;
 
@@ -453,9 +463,7 @@ namespace DocHub
             ConvertCreateSubfolder = other.ConvertCreateSubfolder;
             ConvertPageMode = other.ConvertPageMode;
             ConvertPageRange = other.ConvertPageRange;
-            LastConvertFolder = other.LastConvertFolder;
             WordPdfMergeIntoOne = other.WordPdfMergeIntoOne;
-            LastWordPdfFolder = other.LastWordPdfFolder;
             ImagePdfPageSize = other.ImagePdfPageSize;
             ImagePdfOrientation = other.ImagePdfOrientation;
             ImagePdfMarginMm = other.ImagePdfMarginMm;
@@ -464,7 +472,6 @@ namespace DocHub
             SplitMode = other.SplitMode;
             SplitPagesPerFile = other.SplitPagesPerFile;
             SplitCustomRanges = other.SplitCustomRanges;
-            LastSplitFolder = other.LastSplitFolder;
         }
 
         public void ResetToDefaults()
@@ -507,9 +514,7 @@ namespace DocHub
             ConvertCreateSubfolder = true;
             ConvertPageMode = ConvertPageSelection.All;
             ConvertPageRange = string.Empty;
-            LastConvertFolder = string.Empty;
             WordPdfMergeIntoOne = false;
-            LastWordPdfFolder = string.Empty;
             ImagePdfPageSize = ImagePdfPageSize.A4;
             ImagePdfOrientation = ImagePdfOrientation.Auto;
             ImagePdfMarginMm = 10;
@@ -518,7 +523,6 @@ namespace DocHub
             SplitMode = PdfSplitMode.EveryPage;
             SplitPagesPerFile = 1;
             SplitCustomRanges = DefaultSplitCustomRanges;
-            LastSplitFolder = string.Empty;
         }
 
         public string BuildNameStem(string? firstDocumentPath, DateTime now, bool forConversion = false)

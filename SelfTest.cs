@@ -262,12 +262,28 @@ namespace DocHub
 
             AppSettings wordClone = defaults.Clone();
             bool wordPdfOk = !defaults.WordPdfMergeIntoOne &&
-                             string.IsNullOrEmpty(defaults.LastWordPdfFolder) &&
                              !wordClone.WordPdfMergeIntoOne &&
-                             string.IsNullOrEmpty(wordClone.LastWordPdfFolder);
+                             defaults.OutputLocationMode == OutputLocationMode.FirstDocument;
             report.AppendLine(
                 $"  [{(wordPdfOk ? "OK" : "FAIL")}] Word 转 PDF 默认逐份输出且可克隆：" +
-                $"MergeIntoOne={defaults.WordPdfMergeIntoOne}, LastFolder=\"{defaults.LastWordPdfFolder}\"");
+                $"MergeIntoOne={defaults.WordPdfMergeIntoOne}, OutputMode={defaults.OutputLocationMode}");
+
+            string sampleDocument = Path.Combine(Path.GetTempPath(), "docs", "a.pdf");
+            bool sharedFolderOk =
+                new AppSettings { OutputLocationMode = OutputLocationMode.FirstDocument }
+                    .ResolveOutputFolder(sampleDocument) == Path.GetDirectoryName(sampleDocument) &&
+                new AppSettings
+                {
+                    OutputLocationMode = OutputLocationMode.Custom,
+                    CustomOutputFolder = @"D:\Out"
+                }.ResolveOutputFolder(sampleDocument) == @"D:\Out" &&
+                new AppSettings
+                {
+                    OutputLocationMode = OutputLocationMode.LastUsed,
+                    LastOutputFolder = @"D:\Last"
+                }.ResolveOutputFolder(sampleDocument) == @"D:\Last";
+            report.AppendLine(
+                $"  [{(sharedFolderOk ? "OK" : "FAIL")}] 五个功能共用保存位置：默认文件所在文件夹 / 自定义 / 上次位置");
 
             string sanitized = WordPdfEngine.SanitizeStem("a/b:c.pdf");
             bool wordNameOk = sanitized == "a_b_c" &&
@@ -309,7 +325,7 @@ namespace DocHub
             return (skinOk ? 0 : 1) + (resetOk ? 0 : 1) +
                    (convertOk ? 0 : 1) + (soundOk ? 0 : 1) + (watermarkOk ? 0 : 1) +
                    (watermarkFontOk ? 0 : 1) +
-                   (wordPdfOk ? 0 : 1) + (wordNameOk ? 0 : 1) +
+                   (wordPdfOk ? 0 : 1) + (sharedFolderOk ? 0 : 1) + (wordNameOk ? 0 : 1) +
                    (wpsOk ? 0 : 1) + (wpsRouteOk ? 0 : 1) + (mixedRouteOk ? 0 : 1) +
                    (quotesOk ? 0 : 1) + (quoteRefreshOk ? 0 : 1);
         }

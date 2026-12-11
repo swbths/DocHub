@@ -742,12 +742,8 @@ namespace DocHub
 
         private string ResolveOutputFolder()
         {
-            string last = (_settings.LastSplitFolder ?? string.Empty).Trim();
-            if (last.Length > 0) return last;
-
-            return _documents.Count > 0
-                ? Path.GetDirectoryName(_documents[0].Path) ?? string.Empty
-                : string.Empty;
+            return _settings.ResolveOutputFolder(
+                _documents.Count > 0 ? _documents[0].Path : null);
         }
 
         private void BrowseFolder()
@@ -764,7 +760,7 @@ namespace DocHub
 
             _manualFolder = true;
             SetFolderSilently(dialog.SelectedPath);
-            _settings.LastSplitFolder = dialog.SelectedPath;
+            _settings.LastOutputFolder = dialog.SelectedPath;
             _settings.Save();
             SetStatus(Loc.T(Txt.StatusFolderChosen));
         }
@@ -882,7 +878,7 @@ namespace DocHub
             _settings.SplitMode = options.Mode;
             _settings.SplitPagesPerFile = options.PagesPerFile;
             _settings.SplitCustomRanges = options.CustomRanges;
-            _settings.LastSplitFolder = folder;
+            _settings.LastOutputFolder = folder;
             _settings.Save();
 
             SetRunning(true);
@@ -987,7 +983,7 @@ namespace DocHub
             _lastOutputFolder = folder;
             _openFolderButton.Visible = Directory.Exists(folder);
             _openFolderButton.Enabled = true;
-            _settings.LastSplitFolder = folder;
+            _settings.LastOutputFolder = folder;
             _settings.Save();
 
             if (result.OutputCount > 0 && !result.Cancelled)
